@@ -15,7 +15,7 @@ export default function ResultsPage() {
             <Link href="/evidence" className="rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-slate-900">
               View evidence
             </Link>
-            <Link href="/progress" className="rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white">
+            <Link href="/progress" className="dark-surface rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white">
               Open progress
             </Link>
           </div>

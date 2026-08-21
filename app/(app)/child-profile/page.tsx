@@ -13,7 +13,7 @@ export default function ChildProfilePage() {
         title="Keep personal details, observation context, and support notes in one place."
         description="The profile frames each observation with language preferences, support plans, and caregiver notes so results feel grounded and actionable."
         action={
-          <Link href="/upload" className="rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white">
+          <Link href="/upload" className="dark-surface rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white">
             Continue to upload
           </Link>
         }

@@ -51,10 +51,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${active ? "bg-slate-900 text-white shadow-lg" : "text-slate-600 hover:bg-white/80 hover:text-slate-900"}`}
+                  className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${active ? "bg-slate-900 !text-white shadow-lg" : "text-slate-600 hover:bg-white/80 hover:text-slate-900"}`}
                   onClick={() => setOpen(false)}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className={`h-4 w-4 ${active ? "!text-white" : ""}`} />
                   {item.label}
                 </Link>
               );

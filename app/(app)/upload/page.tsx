@@ -22,7 +22,7 @@ export default function UploadPage() {
         title="Prepare premium observation uploads with notes, previews, and progress states."
         description="Both drag-and-drop zones are mock-powered but fully interactive so the caregiver journey feels real from the first action."
         action={
-          <Link href="/processing" className="rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white">
+          <Link href="/processing" className="dark-surface rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white">
             Begin analysis
           </Link>
         }
@@ -106,7 +106,7 @@ export default function UploadPage() {
               </div>
             ))}
           </div>
-          <Link href="/processing" className="mt-6 inline-flex w-full items-center justify-center rounded-2xl bg-slate-900 px-5 py-4 text-sm font-semibold text-white">
+          <Link href="/processing" className="dark-surface mt-6 inline-flex w-full items-center justify-center rounded-2xl bg-slate-900 px-5 py-4 text-sm font-semibold text-white">
             Begin analysis
           </Link>
         </Card>
