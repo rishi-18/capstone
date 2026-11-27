@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, ChartSpline, FileSearch, HeartHandshake, House, Menu, MessageSquareText, Settings, UserRound } from "lucide-react";
+import { Bell, ChartSpline, FileSearch, HeartHandshake, House, Menu, MessageSquareText, PencilLine, Settings, ShieldCheck, UserRound } from "lucide-react";
 import { useState } from "react";
 import { disclaimer } from "@/lib/mock-data";
+import { SignOutButton } from "@/components/sign-out-button";
 
 const navItems = [
   { href: "/dashboard", label: "Overview", icon: House },
   { href: "/child-profile", label: "Child Profile", icon: UserRound },
+  { href: "/consent", label: "Consent", icon: ShieldCheck },
   { href: "/upload", label: "Upload & Analyze", icon: FileSearch },
+  { href: "/drawing-analysis", label: "Drawing analysis", icon: PencilLine },
   { href: "/results", label: "Results", icon: ChartSpline },
   { href: "/assistant", label: "AI Assistant", icon: MessageSquareText },
   { href: "/resources", label: "Resources", icon: HeartHandshake },
@@ -28,19 +31,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500">Caregiver Suite</p>
-              <h2 className="mt-2 text-xl font-semibold text-slate-900">Screening & Support</h2>
+              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500">IASP</p>
+              <h2 className="mt-2 text-xl font-semibold text-slate-900">IASP</h2>
             </div>
-            <button className="rounded-full bg-slate-100 p-2 md:hidden" onClick={() => setOpen(false)}>
+            <button className="rounded-full bg-slate-100 p-2 text-slate-900 ring-1 ring-inset ring-slate-300 md:hidden" onClick={() => setOpen(false)}>
               <Menu className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="mt-8 rounded-[24px] bg-slate-900 p-4 text-white">
-            <p className="text-sm font-medium">Active child</p>
-            <p className="mt-2 text-2xl font-semibold">Aarav Sharma</p>
-            <p className="mt-1 text-sm text-slate-300">4 years 8 months</p>
-          </div>
+          <div className="mt-8 rounded-[24px] bg-slate-900 p-4 text-white"><p className="text-sm font-medium">IASP caregiver workspace</p><p className="mt-2 text-sm leading-6 text-slate-300">Create and select child profiles only through the secure profile area.</p></div>
 
           <nav className="mt-8 space-y-2">
             {navItems.map((item) => {
@@ -65,12 +64,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <p className="font-semibold text-slate-900">Responsible AI notice</p>
             <p className="mt-2">{disclaimer}</p>
           </div>
+          <SignOutButton />
         </aside>
 
         <main className="flex-1 md:pl-0">
           <div className="surface border-soft shadow-premium min-h-[calc(100vh-2rem)] rounded-[32px] p-4 sm:p-6 lg:p-8">
             <div className="mb-6 flex items-center justify-between gap-4">
-              <button className="rounded-full bg-white p-3 shadow md:hidden" onClick={() => setOpen(true)}>
+              <button className="rounded-full bg-white p-3 text-slate-900 shadow ring-1 ring-inset ring-slate-300 md:hidden" onClick={() => setOpen(true)}>
                 <Menu className="h-5 w-5" />
               </button>
               <div className="hidden md:block">
@@ -78,8 +78,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <p className="mt-1 text-sm text-slate-600">Upload, observe, review evidence, and find support resources.</p>
               </div>
               <div className="ml-auto flex items-center gap-3">
-                <div className="hidden rounded-full bg-white px-4 py-2 text-sm text-slate-600 shadow sm:flex">English / Hindi</div>
-                <button className="rounded-full bg-white p-3 shadow">
+                <div className="hidden rounded-full bg-white px-4 py-2 text-sm text-slate-600 shadow sm:flex">English guidance</div>
+                <button className="rounded-full bg-white p-3 text-slate-900 shadow ring-1 ring-inset ring-slate-300">
                   <Bell className="h-4 w-4 text-slate-700" />
                 </button>
               </div>

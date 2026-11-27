@@ -3,4 +3,10 @@ node_modules
 out
 dist
 *.log
+*.tsbuildinfo
+__pycache__/
 *.zip
+.env
+.env.local
+data/
+vendor/python/

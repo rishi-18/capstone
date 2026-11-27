@@ -1,54 +1,16 @@
+import Link from "next/link";
 import { Card, Pill, SectionHeading } from "@/components/ui";
 
-export default function SettingsPage() {
-  return (
-    <div className="space-y-6">
-      <SectionHeading
-        eyebrow="Settings & privacy"
-        title="Transparent controls for account, child profiles, data, notifications, and security."
-        description="The settings area reinforces trust with concise privacy messaging and caregiver-friendly controls rather than backend implementation detail."
-      />
+const actionClassName = "mt-6 inline-flex w-fit items-center rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900";
 
-      <div className="grid gap-6 xl:grid-cols-2">
-        {[
-          {
-            title: "Account",
-            items: ["Caregiver profile", "Preferred language", "Communication preferences"]
-          },
-          {
-            title: "Child profiles",
-            items: ["Manage profiles", "Observation routines", "Consent preferences"]
-          },
-          {
-            title: "Privacy & data",
-            items: ["Media retention controls", "Download observation summary", "Delete uploaded session"]
-          },
-          {
-            title: "Notifications",
-            items: ["Weekly observation reminder", "Report-ready updates", "Resource recommendations"]
-          },
-          {
-            title: "Security",
-            items: ["Trusted devices", "Password reset", "Two-step verification"]
-          },
-          {
-            title: "About",
-            items: ["Platform overview", "Responsible AI statement", "Version 0.1 prototype"]
-          }
-        ].map((group, index) => (
-          <Card key={group.title} className="p-6">
-            <Pill tone={index % 3 === 0 ? "navy" : index % 3 === 1 ? "teal" : "lavender"}>{group.title}</Pill>
-            <div className="mt-5 space-y-3">
-              {group.items.map((item) => (
-                <label key={item} className="flex items-center justify-between rounded-[22px] bg-white/85 px-4 py-4 text-sm text-slate-700">
-                  {item}
-                  <input type="checkbox" defaultChecked className="h-4 w-4 accent-slate-900" />
-                </label>
-              ))}
-            </div>
-          </Card>
-        ))}
-      </div>
+export default function SettingsPage() {
+  return <div className="space-y-6">
+    <SectionHeading eyebrow="Privacy & account" title="Understand the controls that are currently active." description="This page lists working controls only; it does not display placeholder settings." />
+    <div className="grid gap-6 xl:grid-cols-2">
+      <Card className="flex min-h-[278px] flex-col p-6"><Pill tone="navy">Account</Pill><h2 className="mt-4 text-2xl font-semibold">Caregiver access</h2><p className="mt-3 text-sm leading-6 text-slate-600">Sessions use an HttpOnly signed cookie. Use Sign out in the navigation when you finish on a shared device.</p></Card>
+      <Card className="flex min-h-[278px] flex-col p-6"><Pill tone="teal">Profiles and consent</Pill><h2 className="mt-4 text-2xl font-semibold">Profile-scoped access</h2><p className="mt-3 text-sm leading-6 text-slate-600">A media session requires an owned child profile and active consent. Withdrawn consent blocks new uploads and processing.</p><Link href="/consent" className={actionClassName}>Review consent</Link></Card>
+      <Card className="flex min-h-[278px] flex-col p-6"><Pill tone="lavender">Media and reports</Pill><h2 className="mt-4 text-2xl font-semibold">Delete a session</h2><p className="mt-3 text-sm leading-6 text-slate-600">The Delete this session control in a completed report removes its local media, descriptors, jobs, and explanations. It cannot be undone.</p><Link href="/progress" className={actionClassName}>Open observation history</Link></Card>
+      <Card className="flex min-h-[278px] flex-col p-6"><Pill>Current deployment note</Pill><h2 className="mt-4 text-2xl font-semibold">Local development storage</h2><p className="mt-3 text-sm leading-6 text-slate-600">This prototype uses ignored local files for data and private media. PostgreSQL, private object storage, retention policy, and backup deletion must be configured before accepting real production data.</p></Card>
     </div>
-  );
+  </div>;
 }

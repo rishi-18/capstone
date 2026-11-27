@@ -1,0 +1,12 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Card, Pill } from "@/components/ui";
+type Job = { id: string; sessionId: string; state: string; queuedAt: string; startedAt?: string; completedAt?: string; failureMessage?: string };
+export function ProcessingStatus({ jobId }: { jobId?: string }) {
+  const [job, setJob] = useState<Job | null>(null); const [message, setMessage] = useState(jobId ? "Loading processing status…" : "Open this page from a queued observation job.");
+  useEffect(() => { if (!jobId) return; let active = true; const poll = async () => { const response = await fetch(`/api/jobs/${jobId}`); const result = await response.json(); if (!active) return; if (!response.ok) { setMessage(result.error?.message ?? "Unable to load processing status."); return; } setJob(result.data.job); setMessage(""); }; void poll(); const timer = window.setInterval(poll, 3000); return () => { active = false; window.clearInterval(timer); }; }, [jobId]);
+  if (!job) return <Card className="p-6"><p className="text-sm text-slate-700">{message}</p></Card>;
+  const label = job.state === "completed" ? "Completed" : job.state === "failed" ? "Failed" : job.state === "running" ? "Processing" : "Queued";
+  return <Card className="p-6"><Pill tone={job.state === "completed" ? "teal" : job.state === "failed" ? "lavender" : "navy"}>{label}</Pill><h2 className="mt-4 text-3xl font-semibold text-slate-950">Observation processing</h2><p className="mt-3 text-sm leading-6 text-slate-600">Job created {new Date(job.queuedAt).toLocaleString()}.</p>{job.state === "queued" ? <p className="mt-5 rounded-[22px] bg-slate-50 p-4 text-sm leading-6 text-slate-700">The job is waiting for the processing worker. Run <code>python worker/run_media_worker.py --once</code> in local development, or deploy the worker service in production.</p> : null}{job.state === "running" ? <p className="mt-5 rounded-[22px] bg-slate-50 p-4 text-sm text-slate-700">Media is being decoded and measured. This page refreshes automatically.</p> : null}{job.state === "failed" ? <p className="mt-5 rounded-[22px] bg-rose-50 p-4 text-sm text-rose-800">Processing failed: {job.failureMessage ?? "No failure detail was recorded."}</p> : null}{job.state === "completed" ? <Link href={`/results?sessionId=${job.sessionId}`} className="mt-6 inline-flex rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white">Open observation report</Link> : null}</Card>;
+}

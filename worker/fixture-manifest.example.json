@@ -1,0 +1,28 @@
+{
+  "fixtures": [
+    {
+      "id": "no-visible-body-or-hands",
+      "path": "C:/replace-with-authorised-fixture/no-visible-body-or-hands.mp4",
+      "expected": {
+        "requiredEventTypes": [],
+        "forbiddenEventTypes": [
+          "body_visible",
+          "hand_visible",
+          "repeated_hand_movement",
+          "object_hand_interaction"
+        ]
+      }
+    },
+    {
+      "id": "repeated-hand-movement",
+      "path": "C:/replace-with-authorised-fixture/repeated-hand-movement.mp4",
+      "expected": {
+        "requiredEventTypes": [
+          "hand_visible",
+          "repeated_hand_movement"
+        ],
+        "forbiddenEventTypes": []
+      }
+    }
+  ]
+}

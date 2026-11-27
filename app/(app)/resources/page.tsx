@@ -1,75 +1,12 @@
-import { MapPinned, Search } from "lucide-react";
+"use client";
+
+import { useEffect, useState } from "react";
+import { ExternalLink, Search } from "lucide-react";
 import { Card, Pill, SectionHeading } from "@/components/ui";
-import { resourceCards } from "@/lib/mock-data";
 
+type Resource = { id: string; name: string; category: string; city: string; state: string; address: string; contact: string; website: string; sourceName: string; sourceUrl: string; verifiedAt: string };
 export default function ResourcesPage() {
-  return (
-    <div className="space-y-6">
-      <SectionHeading
-        eyebrow="Support resources"
-        title="Discover specialists, therapy centres, and educational support near the caregiver."
-        description="This prototype uses fictional resources, filters, and a map-style panel to demonstrate a premium discovery experience."
-      />
-
-      <Card className="p-6">
-        <div className="grid gap-4 lg:grid-cols-[1fr_auto_auto_auto]">
-          <label className="flex items-center gap-3 rounded-[22px] bg-white px-4 py-4">
-            <Search className="h-4 w-4 text-slate-500" />
-            <input className="w-full border-none bg-transparent outline-none" placeholder="Search by city, pin code, or support type" defaultValue="Delhi NCR" />
-          </label>
-          {["All resources", "Within 10 km", "Caregiver friendly"].map((item) => (
-            <button key={item} className="rounded-[22px] bg-slate-50 px-4 py-4 text-sm text-slate-700">
-              {item}
-            </button>
-          ))}
-        </div>
-      </Card>
-
-      <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
-        <div className="space-y-4">
-          {resourceCards.map((resource) => (
-            <Card key={resource.name} className="p-6">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <Pill tone="teal">{resource.type}</Pill>
-                  <h2 className="mt-4 text-2xl font-semibold text-slate-950">{resource.name}</h2>
-                  <p className="mt-2 text-sm text-slate-600">{resource.location} • {resource.distance}</p>
-                </div>
-                <Pill>{resource.distance}</Pill>
-              </div>
-              <div className="mt-6 grid gap-4 md:grid-cols-2">
-                <div className="rounded-[22px] bg-slate-50 p-4 text-sm leading-6 text-slate-700">
-                  Distance and contact information stay visible so the caregiver can quickly compare next-step options.
-                </div>
-                <div className="rounded-[22px] bg-white/85 p-4 text-sm leading-6 text-slate-700">
-                  Contact: {resource.contact}
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
-
-        <Card className="overflow-hidden p-6">
-          <div className="flex items-center gap-3">
-            <MapPinned className="h-6 w-6 text-slate-900" />
-            <div>
-              <h3 className="text-2xl font-semibold text-slate-950">Map-style panel</h3>
-              <p className="mt-1 text-sm text-slate-600">A stylized map surface adds geographic context without requiring a real mapping backend.</p>
-            </div>
-          </div>
-          <div className="mt-6 rounded-[30px] bg-[radial-gradient(circle_at_top_left,_rgba(135,200,193,0.5),_transparent_28%),linear-gradient(135deg,#f8f4eb,#edf4f5)] p-6">
-            <div className="rounded-[26px] border border-white/60 bg-white/45 p-10 shadow-inner">
-              <div className="grid gap-6">
-                {["Lotus Child Development Centre", "Bright Steps Paediatric Support", "Caregiver Learning Hub"].map((label, index) => (
-                  <div key={label} className={`rounded-full px-4 py-3 text-sm font-medium shadow-sm ${index === 0 ? "bg-slate-900 text-white" : "bg-white text-slate-700"}`}>
-                    {label}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </Card>
-      </div>
-    </div>
-  );
+  const [query, setQuery] = useState(""); const [resources, setResources] = useState<Resource[]>([]); const [categories, setCategories] = useState<string[]>([]); const [category, setCategory] = useState(""); const [message, setMessage] = useState("Loading directory…");
+  useEffect(() => { void (async () => { const parameters = new URLSearchParams(); if (query) parameters.set("q", query); if (category) parameters.set("category", category); const response = await fetch(`/api/resources?${parameters}`); const result = await response.json(); if (!response.ok) { setMessage("Unable to load the resource directory."); return; } setResources(result.data.resources); setCategories(result.data.categories); setMessage(result.data.resources.length ? "" : "No matching verified listings were found."); })(); }, [query, category]);
+  return <div className="space-y-6"><SectionHeading eyebrow="Support resources" title="Find informational, source-linked support listings." description="Listings are not endorsements, availability guarantees, clinical recommendations, or substitutes for professional advice. Verify details directly with each organisation." /><Card className="p-6"><div className="grid gap-4 md:grid-cols-[1fr_260px]"><label className="flex items-center gap-3 rounded-[22px] bg-slate-50 px-4 py-3"><Search className="h-4 w-4 text-slate-500" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search city, state, category, or organisation" className="w-full bg-transparent text-sm outline-none" /></label><select value={category} onChange={(event) => setCategory(event.target.value)} className="rounded-[22px] border border-slate-200 bg-white px-4 py-3 text-sm"><option value="">All categories</option>{categories.map((item) => <option key={item} value={item}>{item}</option>)}</select></div></Card><div className="grid gap-4">{message ? <Card className="p-6"><p className="text-sm text-slate-600">{message}</p></Card> : resources.map((resource) => <Card key={resource.id} className="p-6"><div className="flex flex-wrap items-start justify-between gap-4"><div><Pill tone="teal">{resource.category}</Pill><h2 className="mt-4 text-2xl font-semibold text-slate-950">{resource.name}</h2><p className="mt-2 text-sm leading-6 text-slate-600">{resource.address}</p><p className="mt-2 text-sm text-slate-700">Contact: {resource.contact}</p></div><a href={resource.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white">Visit website <ExternalLink className="h-4 w-4" /></a></div><div className="mt-5 rounded-[20px] bg-slate-50 p-4 text-sm leading-6 text-slate-700">Listing source: <a className="font-semibold underline" href={resource.sourceUrl} target="_blank" rel="noreferrer">{resource.sourceName}</a><br />Last source check: {resource.verifiedAt}</div></Card>)}</div></div>;
 }

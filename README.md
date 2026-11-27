@@ -1,6 +1,48 @@
-# Intelligent Autism Screening & Support Platform
+# IASP — INTELLIGENT AUTISM SCREENING & SUPPORT PLATFORM
 
 This is a polished frontend prototype for a caregiver-focused autism screening and support experience. It uses mock data only and presents behavioural observations, explainable evidence, progress tracking, educational guidance, and support resources in a non-diagnostic workflow.
+
+## Build status
+
+The project is being converted from a frontend prototype into the report-defined full-stack application one verified function at a time. The current skeleton includes shared non-diagnostic domain contracts, standard API responses, server-only environment-variable guidance, and `GET /api/health` for deployment verification. It does not yet include authentication, persistent data, media processing, or an LLM integration.
+
+### Implemented and verified: caregiver authentication
+
+Registration, credential sign-in, signed `HttpOnly` session cookies, current-session lookup, sign-out, duplicate-account rejection, password-length validation, and unauthenticated-request rejection are implemented. Passwords are salted and hashed with Node's `scrypt` before storage.
+
+During local development, caregiver records are stored in the ignored `data/caregivers.json` file so this functionality can be exercised without a third-party service. This adapter must be replaced with the report-specified PostgreSQL persistence layer before accepting real caregiver or child data. Set a long `AUTH_SESSION_SECRET` in `.env.local` before production use; the application will refuse to issue sessions without it in production.
+
+### Implemented and verified: child profiles
+
+An authenticated caregiver can create, list, read, update, and delete only their own child profiles from the Child Profile page. The API validates names, optional date of birth, and optional language context. Anonymous requests are rejected and a second caregiver cannot read another caregiver's profile. Local profile records are stored in the ignored `data/profiles.json` development adapter.
+
+### Implemented and verified: consent records
+
+The Consent page records a profile-specific, versioned caregiver consent only after an explicit acknowledgement. A caregiver can review consent history and withdraw their own active consent. Consent records are ownership-protected; they are not accessible to another caregiver or an unauthenticated request. Local consent records are stored in the ignored `data/consents.json` development adapter.
+
+### Implemented and verified: observation-session creation
+
+The New Observation page creates a dated observation session with activity context and optional caregiver notes. Session creation requires an owned child profile and an active owned consent record; a withdrawn or missing consent prevents creation. Sessions begin in the `received` state and are stored locally in the ignored `data/sessions.json` development adapter. Media recording/upload is intentionally the next separate function.
+
+### Implemented and verified: authorised media collection
+
+For an owned session with active consent, the Record & Upload page can record a video from the browser camera (without audio) or select MP4, WebM, JPEG, and PNG files. The server validates type, empty files, and a 100 MB per-file limit; accepted assets are written to ignored private local storage and recorded in `data/assets.json`. A withdrawn consent, unsupported format, unauthenticated request, or cross-caregiver session access is rejected. No media processing or LLM request occurs at this stage.
+
+### Implemented and verified: processing-job queue
+
+An owned session with active consent and at least one accepted media asset can create one durable processing job. Job creation is idempotent while a job is queued or running, and an authenticated caregiver can retrieve only their own job status. Jobs currently stop at `queued`; the next separate function is worker execution and media descriptor extraction. Local job records are stored in the ignored `data/jobs.json` development adapter.
+
+### Implemented and verified: deterministic media worker
+
+`python worker/run_media_worker.py --once` claims one queued job, marks it running, extracts deterministic descriptors, and completes or fails the job with a visible reason. Run `python worker/run_media_worker.py --watch` as the local polling worker service. Video processing records sampled/decoded frame counts, frame difference, MediaPipe face-landmark availability, and bounded geometry descriptors; image processing records ink coverage, connected mark regions, and mirror similarity. Raw descriptors are local development data in the ignored `data/descriptors.json` file; no LLM is called by this worker.
+
+### Implemented and verified: evidence-linked observation report
+
+`/results?sessionId=…` shows only descriptors from a completed, owned processing job. The report separates the automated measurements from caregiver context, explains every measurement's availability/quality/limitation, and links each value to its authorised source media. The source-media endpoint is ownership-protected and uses private, no-store responses. The report does not yet include an LLM explanation or diagnostic/risk score.
+
+### Implemented and verified: constrained OpenRouter explanation layer
+
+The report can request a server-side OpenRouter explanation using `OPENROUTER_API_KEY` and the free-router default `OPENROUTER_MODEL=openrouter/free`. The request contains only structured descriptors, session context, and already-recorded limitations; raw child media is never sent to OpenRouter. The model must return validated JSON that can reference only known descriptor IDs, and the UI always adds a fixed non-diagnostic safety notice. Without a configured server key, the endpoint safely returns `503` and makes no external request.
 
 ## Tech Stack
 

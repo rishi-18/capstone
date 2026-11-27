@@ -1,95 +1,11 @@
 "use client";
-
 import { useState } from "react";
 import { SendHorizonal } from "lucide-react";
 import { Card, Pill, SectionHeading } from "@/components/ui";
-import { assistantMessages, assistantPrompts } from "@/lib/mock-data";
 
+type Reply = { answer: string; refused: boolean; source?: "approved-corpus" | "general-web"; passages: Array<{ id: string; title: string; sourceUrl: string }> };
 export default function AssistantPage() {
-  const [input, setInput] = useState(assistantPrompts[0]);
-  const [messages, setMessages] = useState([
-    {
-      role: "user",
-      content: "What does Attention Stability mean in simple terms?"
-    },
-    ...assistantMessages
-  ]);
-
-  return (
-    <div className="space-y-6">
-      <SectionHeading
-        eyebrow="AI knowledge assistant"
-        title="A polished RAG-style chat surface with bilingual framing and citations."
-        description="Answers are mock responses grounded in educational language, source cards, and a visible disclaimer that the assistant does not replace professional guidance."
-      />
-
-      <div className="grid gap-6 xl:grid-cols-[0.75fr_1.25fr]">
-        <Card className="p-6">
-          <Pill tone="navy">Suggested questions</Pill>
-          <div className="mt-6 space-y-3">
-            {assistantPrompts.map((prompt) => (
-              <button
-                key={prompt}
-                className="w-full rounded-[22px] bg-white/85 px-4 py-4 text-left text-sm leading-6 text-slate-700"
-                onClick={() => setInput(prompt)}
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-6 rounded-[24px] bg-teal-50 p-5">
-            <p className="text-sm font-semibold text-slate-900">Language selector</p>
-            <div className="mt-3 flex gap-3">
-              <button className="rounded-full bg-slate-900 px-4 py-2 text-sm text-white">English</button>
-              <button className="rounded-full bg-white px-4 py-2 text-sm text-slate-700">Hindi</button>
-            </div>
-          </div>
-        </Card>
-
-        <Card className="flex min-h-[620px] flex-col p-6">
-          <div className="flex-1 space-y-4">
-            {messages.map((message, index) => (
-              <div
-                key={`${message.role}-${index}`}
-                className={`max-w-[85%] rounded-[24px] px-5 py-4 text-sm leading-6 ${message.role === "user" ? "ml-auto bg-slate-900 text-white" : "bg-white/85 text-slate-700"}`}
-              >
-                {message.content}
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-6 grid gap-4 xl:grid-cols-[1fr_0.78fr]">
-            <div className="rounded-[24px] bg-amber-50 p-5 text-sm leading-6 text-slate-700">
-              Educational disclaimer: responses are informational and should be discussed with qualified professionals for clinical assessment or treatment planning.
-            </div>
-            <div className="rounded-[24px] bg-white/85 p-5">
-              <p className="text-sm font-semibold text-slate-900">Mock sources</p>
-              <p className="mt-2 text-sm leading-6 text-slate-600">Autism Caregiver Education Guide, 2026 • Paediatric Observation Handbook • Family Support Resource Notes</p>
-            </div>
-          </div>
-
-          <div className="mt-6 flex items-center gap-3 rounded-[24px] bg-white px-4 py-3">
-            <input value={input} onChange={(event) => setInput(event.target.value)} className="flex-1 border-none bg-transparent outline-none" />
-            <button
-              className="rounded-full bg-slate-900 p-3 text-white"
-              onClick={() =>
-                setMessages((current) => [
-                  ...current,
-                  { role: "user", content: input },
-                  {
-                    role: "assistant",
-                    content:
-                      "Observed trends are best understood as patterns over time that can support conversations with professionals. They should not be read as a diagnosis."
-                  }
-                ])
-              }
-            >
-              <SendHorizonal className="h-4 w-4" />
-            </button>
-          </div>
-        </Card>
-      </div>
-    </div>
-  );
+  const [question, setQuestion] = useState("What notes should I take before talking with a clinician?"); const [reply, setReply] = useState<Reply | null>(null); const [message, setMessage] = useState(""); const [loading, setLoading] = useState(false);
+  async function ask() { setLoading(true); setMessage(""); const response = await fetch("/api/guidance/query", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question }) }); const result = await response.json(); if (!response.ok) setMessage(result.error?.message ?? "Unable to answer that question."); else setReply(result.data); setLoading(false); }
+  return <div className="space-y-6"><SectionHeading eyebrow="Educational guidance" title="Ask an English question and inspect approved sources." description="This assistant answers only general autism-related educational questions. It cannot diagnose, score risk, prescribe treatment, or make urgent-care decisions." /><div className="grid gap-6 xl:grid-cols-[0.7fr_1.3fr]"><Card className="p-6"><Pill tone="navy">Suggested questions</Pill><div className="mt-5 space-y-3">{["What autism-related notes should I take before talking with a clinician?", "Why is an autism observation video report not a diagnosis?", "Where can I find autism family support resources?"].map((item) => <button key={item} onClick={() => setQuestion(item)} className="w-full rounded-[20px] bg-slate-50 p-4 text-left text-sm leading-6 text-slate-700">{item}</button>)}</div></Card><Card className="p-6"><label className="block text-sm font-medium text-slate-700">Your question<textarea value={question} onChange={(event) => setQuestion(event.target.value)} className="mt-2 min-h-28 w-full rounded-[22px] border border-slate-200 p-4 font-normal" /></label><button disabled={loading} onClick={() => void ask()} className="mt-4 inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">{loading ? "Searching…" : "Ask assistant"}<SendHorizonal className="h-4 w-4" /></button>{message ? <p className="mt-4 rounded-[20px] bg-rose-50 p-4 text-sm text-rose-800">{message}</p> : null}{reply ? <div className="mt-6"><div className="rounded-[22px] bg-slate-50 p-5 text-sm leading-6 text-slate-700">{reply.answer}</div>{reply.source === "general-web" ? <p className="mt-3 text-sm font-medium text-slate-700">General web information; verify details with the linked source.</p> : null}<div className="mt-4 rounded-[20px] bg-amber-50 p-4 text-sm text-slate-700">Educational only: this response is not a diagnosis, treatment plan, or emergency instruction.</div>{reply.passages.length ? <div className="mt-4 space-y-2">{reply.passages.map((passage) => <a key={passage.id} href={passage.sourceUrl} target="_blank" rel="noreferrer" className="block rounded-[18px] bg-white p-4 text-sm font-semibold text-slate-800 underline">{passage.title}</a>)}</div> : null}</div> : null}</Card></div></div>;
 }
