@@ -1,0 +1,8 @@
+import type { NextRequest } from "next/server";
+import { apiError, ok } from "@/lib/server/api-response";
+import { authenticatedCaregiver } from "@/lib/server/auth/require-caregiver";
+import { listConsents } from "@/lib/server/consents/consent-store";
+import { calibrationTargets, trialIds } from "@/lib/server/gaze-model1/protocol";
+import { createGazeSession, gazePublic } from "@/lib/server/gaze-model1/store";
+import { findProfile } from "@/lib/server/profiles/profile-store";
+export async function POST(request: NextRequest) { const caregiver = await authenticatedCaregiver(request); if (!caregiver) return apiError(401, "UNAUTHENTICATED", "Sign in is required."); const body = await request.json().catch(() => ({})); const profileId = typeof body.profileId === "string" ? body.profileId : ""; const width = Number(body.screenWidth), height = Number(body.screenHeight); if (!await findProfile(profileId, caregiver.id)) return apiError(404, "NOT_FOUND", "Child profile not found."); if (!(await listConsents(profileId, caregiver.id)).some((item) => !item.withdrawnAt)) return apiError(409, "INVALID_STATE", "Active consent is required for this experimental session."); if (!Number.isInteger(width) || !Number.isInteger(height) || width < 320 || height < 240) return apiError(422, "INVALID_INPUT", "Use plausible screen dimensions."); const session = await createGazeSession({ caregiverId: caregiver.id, profileId, participantId: `iasp-${profileId.replace(/[^a-zA-Z0-9]/g, "").slice(0, 24)}`, screenWidth: width, screenHeight: height }); return ok({ session: gazePublic(session), targets: calibrationTargets, trialIds }, { status: 201 }); }

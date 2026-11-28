@@ -10,3 +10,14 @@ __pycache__/
 .env.local
 data/
 vendor/python/
+
+# Local Python environments, tooling caches and inference weights
+.venv*/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+/models/*.pt
+
+# Local environment overrides (keep the tracked configuration template)
+.env.*
+!.env.example

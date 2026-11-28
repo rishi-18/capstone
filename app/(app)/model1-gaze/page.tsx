@@ -1,0 +1,2 @@
+import { Model1GazeSession } from "@/components/model1-gaze-session"; import { SectionHeading } from "@/components/ui";
+export default function Model1GazePage(){return <div className="space-y-6"><SectionHeading eyebrow="Experimental research feature" title="Model 1 webcam gaze session" description="This separate session estimates screen coordinates from a calibrated webcam. It stores derived samples only and never provides an autism diagnosis, screening decision, probability, or severity measure."/><Model1GazeSession/></div>}

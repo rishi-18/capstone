@@ -58,6 +58,16 @@ The report can request a server-side OpenRouter explanation using `OPENROUTER_AP
 
 This platform provides behavioural observations and educational information. It does not provide medical diagnosis or replace professional assessment.
 
+## Model 1 webcam gaze session
+
+`/model1-gaze` is a separate, experimental webcam screen-coordinate capture flow. It requires an owned child profile and active consent, keeps camera frames in the browser, and stores only derived landmark features and calibrated coordinates in private local development storage. It uses nine calibration targets, 18 deterministic social-attention proxy scenes (`Trial002`–`Trial019`), and explicit calibration/coverage gates. It is not connected to the video report or any clinical score.
+
+The session can create its private artifacts and maps without a model checkpoint. It will return `unavailable` rather than invent a score until an internal inference service with a compatible `jmir_scanpath_cnn_v1` checkpoint is configured through `GAZE_INFERENCE_URL`.
+
+The exact teammate source is pinned as the `vendor/model-1-webcam-gaze-cnn` Git submodule at commit `9765102dce74f65322c220b7214a8400d704e71f`. IASP's small `gaze_service/` adapter imports its upstream JMIR scanpath renderer and CNN directly, while IASP retains authentication, consent, storage isolation, and its caregiver-facing UI. Clone with `git submodule update --init --recursive` before starting the service.
+
+Install the service requirements from the repository root with `python -m pip install -r gaze_service/requirements.txt`, set `GAZE_MODEL_CHECKPOINT` to a reviewed compatible checkpoint, then run `uvicorn gaze_service.main:app --host 127.0.0.1 --port 8010` from the repository root and set `GAZE_INFERENCE_URL=http://127.0.0.1:8010` for the Next.js app. No checkpoint or prepared Cilia dataset is included. If source data is obtained under its applicable terms, use the upstream prepare/select/evaluate/train workflow with participant-disjoint evaluation; do not present an all-data train run as held-out validation.
+
 ## Run Locally
 
 Install dependencies:

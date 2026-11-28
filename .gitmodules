@@ -1,0 +1,3 @@
+[submodule "vendor/model-1-webcam-gaze-cnn"]
+	path = vendor/model-1-webcam-gaze-cnn
+	url = https://github.com/mannanj21/model-1-webcam-gaze-cnn.git

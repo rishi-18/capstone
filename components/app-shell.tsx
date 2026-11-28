@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, ChartSpline, FileSearch, HeartHandshake, House, Menu, MessageSquareText, PencilLine, Settings, ShieldCheck, UserRound } from "lucide-react";
+import { Bell, ChartSpline, FileSearch, HeartHandshake, House, Menu, MessageSquareText, PencilLine, ScanLine, Settings, ShieldCheck, UserRound } from "lucide-react";
 import { useState } from "react";
 import { disclaimer } from "@/lib/mock-data";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -13,6 +13,7 @@ const navItems = [
   { href: "/consent", label: "Consent", icon: ShieldCheck },
   { href: "/upload", label: "Upload & Analyze", icon: FileSearch },
   { href: "/drawing-analysis", label: "Drawing analysis", icon: PencilLine },
+  { href: "/model1-gaze", label: "Model 1 gaze", icon: ScanLine },
   { href: "/results", label: "Results", icon: ChartSpline },
   { href: "/assistant", label: "AI Assistant", icon: MessageSquareText },
   { href: "/resources", label: "Resources", icon: HeartHandshake },

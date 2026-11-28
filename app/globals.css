@@ -100,3 +100,12 @@ button.bg-slate-50 {
 .text-muted {
   color: var(--muted);
 }
+
+/* The Model 1 stimulus is deliberately the fullscreen element. Keeping the
+   viewport dimensions here prevents a small, centred card in fullscreen mode. */
+div.relative:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  min-height: 100vh;
+  border-radius: 0;
+}
